@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="hubsync.js?v=1" data-app="saad-car" data-keys="maint_app_v3"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f0ede8">
+<title>سجل الصيانة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f0ede8;
+  --surface:  #faf8f5;
+  --surface2: #ece9e3;
+  --border:   #dedad3;
+  --border2:  #ccc8c0;
+  --text:     #1e1c1a;
+  --muted:    #7a756e;
+  --muted2:   #a09a92;
+  --accent:   #2d6a4f;
+  --accent-l: #40916c;
+  --accent-bg:#e8f4f0;
+  --red:      #c0392b;
+  --red-bg:   #faeaea;
+  --amber:    #b07d2a;
+  --amber-bg: #fdf3e0;
+  --shadow:   0 1px 4px rgba(0,0,0,0.08), 0 2px 12px rgba(0,0,0,0.05);
+  --radius:   12px;
+  --font:     'IBM Plex Sans Arabic', sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:var(--bg); }
+body { font-family:var(--font); color:var(--text); display:flex; flex-direction:column; height:100dvh; }
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.app-logo {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.app-title { font-size: 16px; font-weight: 600; }
+.app-sub   { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.active-vehicle-badge {
+  margin-right: auto;
+  background: var(--accent-bg);
+  border: 1px solid #b7ddd0;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: none;
+}
+
+/* ── TABS ── */
+.tab-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 4px 9px;
+  text-align: center;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.18s;
+  user-select: none;
+}
+.tab-btn .t-icon { font-size: 15px; display: block; line-height: 1; }
+.tab-btn .t-label { font-size: 10px; font-weight: 500; color: var(--muted); margin-top: 3px; display: block; }
+.tab-btn.active .t-label { color: var(--accent); font-weight: 600; }
+.tab-btn.active { border-bottom-color: var(--accent); }
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+}
+.scroll-area::-webkit-scrollbar { width: 3px; }
+.scroll-area::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.page { display: none; padding: 14px 14px 30px; }
+.page.active { display: block; }
+
+/* ── SECTION LABEL ── */
+.sec-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  margin-top: 6px;
+}
+
+/* ── VEHICLE CARD ── */
+.vehicle-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.vehicle-card:active { opacity: 0.85; }
+.vehicle-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
+}
+.v-icon {
+  width: 44px; height: 44px;
+  background: var(--surface2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.vehicle-card.selected .v-icon { background: var(--accent-bg); }
+.v-info { flex: 1; min-width: 0; }
+.v-name { font-size: 14px; font-weight: 600; }
+.v-sub  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.v-sel-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--border2);
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+.vehicle-card.selected .v-sel-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.v-actions {
+  display: flex;
+  gap: 6px;
+  margin-right: 4px;
+}
+.icon-btn {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.icon-btn:active { opacity: 0.7; }
+.icon-btn.danger { border-color: #e8c0bb; background: var(--red-bg); }
+
+/* ADD VEHICLE BUTTON */
+.btn-outline {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: border-color 0.18s, color 0.18s;
+  margin-top: 4px;
+}
+.btn-outline:active { border-color: var(--accent); color: var(--accent); }
+
+/* ── FORMS ── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; }
+.f-input, .f-select, .f-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 0.18s;
+  direction: rtl;
+  -webkit-appearance: none;
+}
+.f-input:focus, .f-select:focus, .f-textarea:focus { border-color: var(--accent); }
+.f-textarea { min-height: 72px; resize: none; }
+.f-row { display: flex; gap: 10px; }
+.f-row .form-group { flex: 1; }
+
+/* CHIPS */
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  padding: 5px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.chip:active { opacity: 0.7; }
+.chip.on {
+  background: var(--accent-bg);
+  border-color: #9dcec0;
+  color: var(--accent);
+  font-weight: 600;
+}
+.chip-add-row { display: flex; gap: 8px; margin-top: 8px; }
+.chip-add-row .f-input { border-radius: 20px; padding: 7px 14px; }
+.chip-add-btn {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+
+/* GROUP LABEL inside chips */
+.chip-group-label { font-size: 10px; color: var(--muted2); font-weight: 500; width: 100%; margin-top: 4px; }
+
+/* PRIMARY BUTTON */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.18s;
+  margin-top: 4px;
+}
+.btn-primary:active { opacity: 0.82; }
+.btn-primary.amber { background: var(--amber); }
+.btn-primary.red   { background: var(--red); }
+
+/* ── NO VEHICLE NOTICE ── */
+.notice {
+  background: var(--amber-bg);
+  border: 1px solid #e8d5a0;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.notice-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.notice-text { font-size: 12px; color: var(--amber); font-weight: 500; line-height: 1.6; }
+
+/* ── RECORD CARDS ── */
+.record-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: border-color 0.18s;
+}
+.rc-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 13px;
+  cursor: pointer;
+}
+.rc-date {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 5px 9px;
+  text-align: center;
+  flex-shrink: 0;
+  min-width: 52px;
+}
+.rc-date .d  { font-size: 18px; font-weight: 700; line-height: 1; color: var(--text); }
+.rc-date .my { font-size: 9px; color: var(--muted); margin-top: 2px; }
+.rc-mid { flex: 1; min-width: 0; }
+.rc-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-cat   { font-size: 10px; color: var(--muted); margin-top: 3px; }
+.rc-cost  { font-size: 14px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.rc-chevron { color: var(--muted2); font-size: 11px; flex-shrink: 0; transition: transform 0.2s; }
+.rc-chevron.open { transform: rotate(90deg); }
+
+.rc-body {
+  display: none;
+  padding: 0 13px 13px;
+  border-top: 1px solid var(--border);
+}
+.rc-body.open { display: block; }
+.rc-parts {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  margin-top: 10px;
+}
+.rc-part {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.rc-note {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.rc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+.rc-cost-type { font-size: 10px; color: var(--muted2); }
+.rc-actions { display: flex; gap: 6px; }
+
+/* ── CAT BADGE ── */
+.cat-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+.cb-engine { background:#e6f3ee; color:#2d6a4f; }
+.cb-body   { background:#e8f0fd; color:#2255a4; }
+.cb-tires  { background:#f3f0e8; color:#7a6020; }
+.cb-elec   { background:#f0eaf8; color:#6a3aa2; }
+.cb-trans  { background:#faeaea; color:#a02020; }
+.cb-other  { background:var(--surface2); color:var(--muted); }
+
+/* ── STATS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 14px 12px;
+}
+.stat-card .sv { font-size: 22px; font-weight: 700; color: var(--accent); }
+.stat-card .sl { font-size: 10px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.chart-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.bar-lbl { font-size: 10px; color: var(--muted); width: 66px; flex-shrink: 0; text-align: right; }
+.bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 7px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.6s ease; }
+.bar-val   { font-size: 10px; color: var(--text); font-weight: 600; width: 58px; flex-shrink: 0; }
+
+.top-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.top-medal { font-size: 20px; flex-shrink: 0; }
+.top-info  { flex: 1; min-width: 0; }
+.top-name  { font-size: 13px; font-weight: 600; }
+.top-date  { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.top-cost  { font-size: 15px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+
+/* ── MODAL ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(30,28,26,0.45);
+  z-index: 200;
+  align-items: flex-end;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-height: 88dvh;
+  overflow-y: auto;
+  padding: 8px 16px 36px;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin: 10px auto 16px;
+}
+.modal-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+.modal-footer { display: flex; gap: 8px; margin-top: 14px; }
+.modal-footer .btn-primary { margin-top: 0; }
+.btn-ghost {
+  flex: 1;
+  padding: 13px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--text);
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 999;
+  transition: transform 0.28s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── EMPTY ── */
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+}
+.empty .ei { font-size: 40px; margin-bottom: 10px; }
+.empty p { font-size: 13px; line-height: 1.7; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-logo">🔧</div>
+  <div>
+    <div class="app-title">سجل الصيانة</div>
+    <div class="app-sub">إدارة صيانة مركباتك</div>
+  </div>
+  <div class="active-vehicle-badge" id="headerVehicle"></div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab-btn active" onclick="goTab(0)">
+    <span class="t-icon">🚗</span>
+    <span class="t-label">المركبات</span>
+  </div>
+  <div class="tab-btn" onclick="goTab(1)">
+    <span class="t-icon">➕</span>
+    <span class="t-label">إضافة</span>
+  </div>
+  <div class="tab-btn" onclick="goTab(2)">
+    <span class="t-icon">📋</span>
+    <span class="t-label">السجل</span>
+  </div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- TAB 0: VEHICLES -->
+  <div class="page active" id="tab0">
+    <div class="sec-label">مركباتك المسجّلة</div>
+    <div id="vehicleList"></div>
+    <button class="btn-outline" onclick="openAddVehicle()">
+      <span style="font-size:18px;line-height:1">+</span> إضافة مركبة
+    </button>
+  </div>
+
+  <!-- TAB 1: ADD MAINTENANCE -->
+  <div class="page" id="tab1">
+    <div id="tab1Notice"></div>
+
+    <div class="form-group">
+      <label class="form-label">المركبة</label>
+      <select class="f-select" id="f-vehicle"></select>
+    </div>
+    <div class="f-row">
+      <div class="form-group">
+        <label class="form-label">التاريخ</label>
+        <input class="f-input" type="date" id="f-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">التكلفة (ريال)</label>
+        <input class="f-input" type="number" id="f-cost" placeholder="0" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">وصف الصيانة</label>
+      <input class="f-input" type="text" id="f-title" placeholder="مثال: تغيير زيت وفلتر">
+    </div>
+
+    <div class="f-row">
+      <div class="form-group">
+        <label class="form-label">التصنيف</label>
+        <select class="f-select" id="f-cat">
+          <option value="صيانة شاملة">صيانة شاملة</option>
+          <option value="محرك">محرك</option>
+          <option value="ناقل حركة">ناقل حركة</option>
+          <option value="فرامل">فرامل</option>
+          <option value="كفرات">كفرات</option>
+          <option value="بوية وهيكل">بوية وهيكل</option>
+          <option value="كهرباء">كهرباء</option>
+          <option value="تعليق وتوجيه">تعليق وتوجيه</option>
+          <option value="تكييف">تكييف</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">نوع التكلفة</label>
+        <select class="f-select" id="f-ctype">
+          <option>قطع + شغل يد</option>
+          <option>قطع فقط</option>
+          <option>شغل يد فقط</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">القطع والأعمال — اضغط للاختيار أو أضف يدوياً</label>
+      <div class="chips-wrap" id="quickChips">
+        <span class="chip-group-label">محرك وزيوت</span>
+        <span class="chip" onclick="toggleChip(this)">زيت محرك</span>
+        <span class="chip" onclick="toggleChip(this)">فلتر زيت</span>
+        <span class="chip" onclick="toggleChip(this)">فلتر هواء</span>
+        <span class="chip" onclick="toggleChip(this)">بواجي</span>
+        <span class="chip" onclick="toggleChip(this)">كويل</span>
+        <span class="chip" onclick="toggleChip(this)">صفاية بنزين</span>
+        <span class="chip" onclick="toggleChip(this)">طرمبة ماء</span>
+        <span class="chip" onclick="toggleChip(this)">بلف حرارة</span>
+        <span class="chip" onclick="toggleChip(this)">سير</span>
+        <span class="chip-group-label">ناقل حركة</span>
+        <span class="chip" onclick="toggleChip(this)">زيت قير</span>
+        <span class="chip" onclick="toggleChip(this)">فلتر قير</span>
+        <span class="chip" onclick="toggleChip(this)">صوفة قير</span>
+        <span class="chip" onclick="toggleChip(this)">زيت دفرنس</span>
+        <span class="chip" onclick="toggleChip(this)">دفرنس</span>
+        <span class="chip" onclick="toggleChip(this)">رمان خلفي</span>
+        <span class="chip-group-label">فرامل وتعليق</span>
+        <span class="chip" onclick="toggleChip(this)">أقمشة أمامي</span>
+        <span class="chip" onclick="toggleChip(this)">أقمشة خلفي</span>
+        <span class="chip" onclick="toggleChip(this)">خرط هوبات</span>
+        <span class="chip" onclick="toggleChip(this)">أذرعة</span>
+        <span class="chip" onclick="toggleChip(this)">مقصات</span>
+        <span class="chip" onclick="toggleChip(this)">جوزات</span>
+        <span class="chip" onclick="toggleChip(this)">طرمبة دركسون</span>
+        <span class="chip" onclick="toggleChip(this)">عمود توازن</span>
+        <span class="chip-group-label">عام</span>
+        <span class="chip" onclick="toggleChip(this)">بطارية</span>
+        <span class="chip" onclick="toggleChip(this)">كفرات</span>
+        <span class="chip" onclick="toggleChip(this)">رديتر</span>
+        <span class="chip" onclick="toggleChip(this)">قزاز</span>
+        <span class="chip" onclick="toggleChip(this)">مساحات</span>
+        <span class="chip" onclick="toggleChip(this)">بوية</span>
+        <span class="chip" onclick="toggleChip(this)">تلميع</span>
+        <span class="chip" onclick="toggleChip(this)">شمعات LED</span>
+      </div>
+      <div class="chip-add-row">
+        <input class="f-input" type="text" id="customPartInput" placeholder="أضف قطعة...">
+        <button class="chip-add-btn" onclick="addCustomChip()">+</button>
+      </div>
+      <div class="chips-wrap" id="customChipsArea"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ملاحظات</label>
+      <textarea class="f-textarea" id="f-notes" placeholder="ضمان، ملاحظات الورشة..."></textarea>
+    </div>
+
+    <button class="btn-primary" id="saveBtn" onclick="saveRecord()">حفظ السجل</button>
+    <button class="btn-ghost" id="cancelEditBtn" style="display:none;margin-top:8px;width:100%" onclick="cancelEdit()">إلغاء التعديل</button>
+  </div>
+
+  <!-- TAB 2: RECORDS + ANALYTICS -->
+  <div class="page" id="tab2">
+    <div id="tab2Notice"></div>
+
+    <!-- Filter strip -->
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;" id="filterStrip"></div>
+
+    <div id="recordsList"></div>
+    <div class="divider"></div>
+
+    <div class="sec-label">التحليلات</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="chart-card" id="yearChartCard" style="display:none">
+      <div class="chart-title">التكلفة السنوية</div>
+      <div id="yearChart"></div>
+    </div>
+    <div class="chart-card" id="catChartCard" style="display:none">
+      <div class="chart-title">التوزيع حسب التصنيف</div>
+      <div id="catChart"></div>
+    </div>
+    <div id="topSection"></div>
+  </div>
+
+</div><!-- scroll-area -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: Add/Edit Vehicle -->
+<div class="overlay" id="vehicleModal" onclick="handleOverlayClick(event,'vehicleModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="vModalTitle">إضافة مركبة</div>
+    <div class="form-group">
+      <label class="form-label">الاسم أو الوصف</label>
+      <input class="f-input" id="vm-name" type="text" placeholder="مثال: فورد قراند ماركيز 2004">
+    </div>
+    <div class="f-row">
+      <div class="form-group">
+        <label class="form-label">الماركة</label>
+        <input class="f-input" id="vm-make" type="text" placeholder="Ford">
+      </div>
+      <div class="form-group">
+        <label class="form-label">الموديل / السنة</label>
+        <input class="f-input" id="vm-year" type="text" placeholder="2004">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">الأيقونة</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="chip on" onclick="selectEmoji(this)">🚗</span>
+        <span class="chip" onclick="selectEmoji(this)">🚙</span>
+        <span class="chip" onclick="selectEmoji(this)">🛻</span>
+        <span class="chip" onclick="selectEmoji(this)">🚐</span>
+        <span class="chip" onclick="selectEmoji(this)">🚌</span>
+        <span class="chip" onclick="selectEmoji(this)">🏎</span>
+        <span class="chip" onclick="selectEmoji(this)">🚑</span>
+        <span class="chip" onclick="selectEmoji(this)">🚒</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="vSaveBtn" onclick="saveVehicle()">حفظ</button>
+      <button class="btn-ghost" onclick="closeModal('vehicleModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Delete Confirm -->
+<div class="overlay" id="deleteModal" onclick="handleOverlayClick(event,'deleteModal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">تأكيد الحذف</div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px" id="deleteMsg">هل تريد حذف هذا السجل؟</p>
+    <div class="modal-footer">
+      <button class="btn-primary red" onclick="confirmDelete()">حذف</button>
+      <button class="btn-ghost" onclick="closeModal('deleteModal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STORAGE KEY
+// ═══════════════════════════════════════════════
+const KEY = 'maint_app_v3';
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let state = {
+  vehicles: [],
+  records: [],
+  selectedVehicle: null,
+  nextVid: 10,
+  nextRid: 100
+};
+
+let editingVehicleId = null;
+let editingRecordId  = null;
+let pendingDeleteType = null;
+let pendingDeleteId   = null;
+let activeFilter = 'all';
+let selectedEmoji = '🚗';
+let customParts = [];
+
+// ═══════════════════════════════════════════════
+// PERSIST
+// ═══════════════════════════════════════════════
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function hydrate() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      state.vehicles       = s.vehicles  || [];
+      state.records        = s.records   || [];
+      state.selectedVehicle= s.selectedVehicle || null;
+      state.nextVid        = s.nextVid   || 10;
+      state.nextRid        = s.nextRid   || 100;
+    } else {
+      // First launch — seed Ford data
+      seedFord();
+    }
+  } catch(e) { seedFord(); }
+}
+
+function seedFord() {
+  const vid = state.nextVid++;
+  state.vehicles.push({ id: vid, name: 'فورد قراند ماركيز 2004', make: 'Ford', year: '2004', icon: '🚗' });
+  state.selectedVehicle = vid;
+  const fordRecords = [];
+  fordRecords.forEach(r => {
+    state.records.push({ id: state.nextRid++, vehicleId: vid, ...r });
+  });
+  persist();
+}
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+let currentTab = 0;
+function goTab(n) {
+  currentTab = n;
+  document.querySelectorAll('.page').forEach((p,i) => p.classList.toggle('active', i===n));
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===n));
+  if (n===0) renderVehicles();
+  if (n===1) renderAddTab();
+  if (n===2) renderRecordsTab();
+  updateHeaderBadge();
+}
+
+function updateHeaderBadge() {
+  const el = document.getElementById('headerVehicle');
+  const v = state.vehicles.find(v => v.id === state.selectedVehicle);
+  if (v) { el.textContent = v.icon + ' ' + v.name; el.style.display = 'block'; }
+  else   { el.style.display = 'none'; }
+}
+
+// ═══════════════════════════════════════════════
+// TAB 0 — VEHICLES
+// ═══════════════════════════════════════════════
+function renderVehicles() {
+  const list = document.getElementById('vehicleList');
+  if (!state.vehicles.length) {
+    list.innerHTML = `<div class="empty"><div class="ei">🚗</div><p>لا توجد مركبات مسجّلة<br>أضف مركبتك أدناه</p></div>`;
+    return;
+  }
+  list.innerHTML = state.vehicles.map(v => {
+    const recs = state.records.filter(r => r.vehicleId === v.id);
+    const total = recs.reduce((s,r) => s+(r.cost||0),0);
+    const sel = state.selectedVehicle === v.id;
+    return `<div class="vehicle-card ${sel?'selected':''}" onclick="selectVehicle(${v.id})">
+      <div class="v-icon">${v.icon}</div>
+      <div class="v-info">
+        <div class="v-name">${v.name}</div>
+        <div class="v-sub">${recs.length} سجل · ${total.toLocaleString('ar')} ريال</div>
+      </div>
+      <div class="v-actions">
+        <div class="icon-btn" onclick="event.stopPropagation();editVehicle(${v.id})" title="تعديل">✏️</div>
+        <div class="icon-btn danger" onclick="event.stopPropagation();askDeleteVehicle(${v.id})" title="حذف">🗑</div>
+      </div>
+      <div class="v-sel-dot"></div>
+    </div>`;
+  }).join('');
+}
+
+function selectVehicle(id) {
+  state.selectedVehicle = id;
+  persist();
+  renderVehicles();
+  updateHeaderBadge();
+}
+
+// Vehicle modal
+function openAddVehicle() {
+  editingVehicleId = null;
+  selectedEmoji = '🚗';
+  document.getElementById('vm-name').value = '';
+  document.getElementById('vm-make').value = '';
+  document.getElementById('vm-year').value = '';
+  document.getElementById('vModalTitle').textContent = 'إضافة مركبة';
+  document.querySelectorAll('#vehicleModal .chip').forEach((c,i) => c.classList.toggle('on', i===0));
+  openModal('vehicleModal');
+}
+
+function editVehicle(id) {
+  const v = state.vehicles.find(x => x.id===id);
+  if (!v) return;
+  editingVehicleId = id;
+  selectedEmoji = v.icon;
+  document.getElementById('vm-name').value = v.name;
+  document.getElementById('vm-make').value = v.make||'';
+  document.getElementById('vm-year').value = v.year||'';
+  document.getElementById('vModalTitle').textContent = 'تعديل المركبة';
+  document.querySelectorAll('#vehicleModal .chip').forEach(c => c.classList.toggle('on', c.textContent===v.icon));
+  openModal('vehicleModal');
+}
+
+function saveVehicle() {
+  const name = document.getElementById('vm-name').value.trim();
+  if (!name) { showToast('أدخل اسم المركبة'); return; }
+  if (editingVehicleId) {
+    const v = state.vehicles.find(x => x.id===editingVehicleId);
+    v.name=name; v.make=document.getElementById('vm-make').value.trim();
+    v.year=document.getElementById('vm-year').value.trim(); v.icon=selectedEmoji;
+  } else {
+    const id = state.nextVid++;
+    state.vehicles.push({ id, name, make:document.getElementById('vm-make').value.trim(), year:document.getElementById('vm-year').value.trim(), icon:selectedEmoji });
+    if (!state.selectedVehicle) state.selectedVehicle = id;
+  }
+  persist(); closeModal('vehicleModal'); renderVehicles(); updateHeaderBadge();
+  showToast('تم الحفظ ✓');
+}
+
+function askDeleteVehicle(id) {
+  const v = state.vehicles.find(x => x.id === parseInt(id));
+  if (!v) return;
+  const count = state.records.filter(r => r.vehicleId === v.id).length;
+  pendingDeleteType = 'vehicle';
+  pendingDeleteId   = parseInt(id);
+  document.getElementById('deleteMsg').textContent = `سيتم حذف "${v.name}" مع ${count} سجل صيانة. لا يمكن التراجع.`;
+  openModal('deleteModal');
+}
+
+function selectEmoji(el) {
+  document.querySelectorAll('#vehicleModal .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  selectedEmoji = el.textContent;
+}
+
+// ═══════════════════════════════════════════════
+// TAB 1 — ADD / EDIT
+// ═══════════════════════════════════════════════
+function renderAddTab() {
+  // Populate vehicle selector
+  const sel = document.getElementById('f-vehicle');
+  sel.innerHTML = state.vehicles.map(v =>
+    `<option value="${v.id}" ${v.id===state.selectedVehicle?'selected':''}>${v.icon} ${v.name}</option>`
+  ).join('') || '<option value="">لا توجد مركبات</option>';
+
+  // Notice if no vehicles
+  const notice = document.getElementById('tab1Notice');
+  if (!state.vehicles.length) {
+    notice.innerHTML = `<div class="notice"><div class="notice-icon">ℹ️</div><div class="notice-text">أضف مركبة أولاً من تبويب "المركبات" ثم عد لهنا.</div></div>`;
+  } else { notice.innerHTML=''; }
+
+  if (!editingRecordId) {
+    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  }
+}
+
+function toggleChip(el) { el.classList.toggle('on'); }
+
+function addCustomChip() {
+  const inp = document.getElementById('customPartInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  customParts.push(val);
+  const area = document.getElementById('customChipsArea');
+  const sp = document.createElement('span');
+  sp.className='chip on'; sp.textContent=val; sp.dataset.custom=val;
+  sp.onclick = function(){ this.remove(); customParts=customParts.filter(p=>p!==val); };
+  area.appendChild(sp);
+  inp.value='';
+}
+
+function getSelectedParts() {
+  const fixed = [...document.querySelectorAll('#quickChips .chip.on')].map(c=>c.textContent.trim());
+  const cust  = [...document.querySelectorAll('#customChipsArea .chip.on')].map(c=>c.dataset.custom);
+  return [...new Set([...fixed,...cust])];
+}
+
+function resetAddForm() {
+  editingRecordId=null; customParts=[];
+  document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('f-cost').value='';
+  document.getElementById('f-title').value='';
+  document.getElementById('f-cat').value='محرك';
+  document.getElementById('f-ctype').value='قطع + شغل يد';
+  document.getElementById('f-notes').value='';
+  document.getElementById('customChipsArea').innerHTML='';
+  document.querySelectorAll('#quickChips .chip').forEach(c=>c.classList.remove('on'));
+  document.getElementById('saveBtn').textContent='حفظ السجل';
+  document.getElementById('cancelEditBtn').style.display='none';
+}
+
+function cancelEdit() { editingRecordId = null; resetAddForm(); renderAddTab(); }
+
+function saveRecord() {
+  const vehicleId = parseInt(document.getElementById('f-vehicle').value);
+  const date  = document.getElementById('f-date').value;
+  const title = document.getElementById('f-title').value.trim();
+  const cost  = parseInt(document.getElementById('f-cost').value)||0;
+  const cat   = document.getElementById('f-cat').value;
+  const ctype = document.getElementById('f-ctype').value;
+  const notes = document.getElementById('f-notes').value.trim();
+  const parts = getSelectedParts();
+
+  if (!vehicleId||!date||!title) { showToast('يرجى ملء الحقول الأساسية'); return; }
+
+  if (editingRecordId) {
+    const idx = state.records.findIndex(r=>r.id===editingRecordId);
+    state.records[idx] = { id:editingRecordId, vehicleId, date, title, cat, cost, ctype, parts, notes };
+    showToast('تم التعديل ✓');
+  } else {
+    state.records.push({ id:state.nextRid++, vehicleId, date, title, cat, cost, ctype, parts, notes });
+    showToast('تم الحفظ ✓');
+  }
+  persist(); resetAddForm(); goTab(2);
+}
+
+// ═══════════════════════════════════════════════
+// TAB 2 — RECORDS + ANALYTICS
+// ═══════════════════════════════════════════════
+function renderRecordsTab() {
+  const v = state.vehicles.find(x=>x.id===state.selectedVehicle);
+  const notice2 = document.getElementById('tab2Notice');
+
+  if (!v) {
+    notice2.innerHTML=`<div class="notice"><div class="notice-icon">ℹ️</div><div class="notice-text">اختر مركبة من تبويب "المركبات" لعرض سجلها.</div></div>`;
+    document.getElementById('recordsList').innerHTML='';
+    document.getElementById('statsGrid').innerHTML='';
+    document.getElementById('yearChartCard').style.display='none';
+    document.getElementById('catChartCard').style.display='none';
+    document.getElementById('topSection').innerHTML='';
+    document.getElementById('filterStrip').innerHTML='';
+    return;
+  }
+  notice2.innerHTML='';
+
+  let recs = state.records.filter(r=>r.vehicleId===state.selectedVehicle);
+  // Filter strip
+  buildFilterStrip(recs);
+  if (activeFilter!=='all') recs=recs.filter(r=>r.cat===activeFilter);
+  recs = [...recs].sort((a,b)=>b.date.localeCompare(a.date));
+
+  // Records list
+  const list = document.getElementById('recordsList');
+  if (!recs.length) {
+    list.innerHTML=`<div class="empty"><div class="ei">📋</div><p>لا توجد سجلات لهذه المركبة<br>أضف أول صيانة من تبويب "إضافة"</p></div>`;
+  } else {
+    list.innerHTML = recs.map(r => {
+      const d=new Date(r.date);
+      const day=d.getDate().toString().padStart(2,'0');
+      const my=d.toLocaleDateString('ar-SA',{month:'short',year:'2-digit'});
+      const cb=catBadge(r.cat);
+      return `<div class="record-card">
+        <div class="rc-header" onclick="toggleRec('rb-${r.id}','ch-${r.id}')">
+          <div class="rc-date"><div class="d">${day}</div><div class="my">${my}</div></div>
+          <div class="rc-mid">
+            <div class="rc-title">${r.title}</div>
+            <div class="rc-cat"><span class="cat-badge ${cb.cls}">${r.cat}</span>${r.ctype}</div>
+          </div>
+          <div class="rc-cost">${r.cost?r.cost.toLocaleString('ar')+' ﷼':'—'}</div>
+          <div class="rc-chevron" id="ch-${r.id}">›</div>
+        </div>
+        <div class="rc-body" id="rb-${r.id}">
+          ${r.parts.length?`<div class="rc-parts">${r.parts.map(p=>`<span class="rc-part">${p}</span>`).join('')}</div>`:''}
+          ${r.notes?`<div class="rc-note">📝 ${r.notes}</div>`:''}
+          <div class="rc-footer">
+            <div class="rc-cost-type">💰 ${r.ctype}</div>
+            <div class="rc-actions">
+              <div class="icon-btn" onclick="startEditRecord(${r.id})" title="تعديل">✏️</div>
+              <div class="icon-btn danger" onclick="askDeleteRecord(${r.id})" title="حذف">🗑</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  renderAnalytics();
+}
+
+function buildFilterStrip(recs) {
+  const cats = [...new Set(recs.map(r => r.cat))];
+  const strip = document.getElementById('filterStrip');
+  strip.innerHTML = '';
+  if (!cats.length) return;
+  const mkBtn = (lbl, val) => {
+    const d = document.createElement('div');
+    const isActive = val === activeFilter;
+    d.style.cssText = 'flex-shrink:0;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid;transition:all .18s;white-space:nowrap;user-select:none;';
+    d.style.borderColor = isActive ? '#9dcec0' : 'var(--border)';
+    d.style.background  = isActive ? 'var(--accent-bg)' : 'var(--surface)';
+    d.style.color       = isActive ? 'var(--accent)' : 'var(--muted)';
+    d.textContent = lbl;
+    d.onclick = () => { activeFilter = val; renderRecordsTab(); };
+    strip.appendChild(d);
+  };
+  mkBtn('الكل', 'all');
+  cats.forEach(c => mkBtn(c, c));
+}
+
+function toggleRec(bodyId, chevId) {
+  const b=document.getElementById(bodyId), c=document.getElementById(chevId);
+  if(!b||!c) return;
+  b.classList.toggle('open'); c.classList.toggle('open');
+}
+
+function catBadge(cat) {
+  const m={'محرك':'cb-engine','بوية وهيكل':'cb-body','كفرات':'cb-tires','كهرباء':'cb-elec','ناقل حركة':'cb-trans','فرامل':'cb-trans','تعليق وتوجيه':'cb-engine','صيانة شاملة':'cb-engine'};
+  return {cls: m[cat]||'cb-other'};
+}
+
+function startEditRecord(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  editingRecordId = id;
+  customParts = [];
+
+  // Switch to add tab (renderAddTab runs inside goTab)
+  goTab(1);
+
+  // Fill form — DOM is already updated synchronously by goTab
+  try {
+    document.getElementById('f-vehicle').value = r.vehicleId;
+    document.getElementById('f-date').value    = r.date;
+    document.getElementById('f-cost').value    = r.cost != null ? r.cost : '';
+    document.getElementById('f-title').value   = r.title;
+    document.getElementById('f-notes').value   = r.notes || '';
+
+    // category — set by value, fall back to first option if not found
+    const catSel = document.getElementById('f-cat');
+    catSel.value = r.cat;
+    if (catSel.value !== r.cat) catSel.selectedIndex = 0;
+
+    // cost type
+    const ctSel = document.getElementById('f-ctype');
+    ctSel.value = r.ctype;
+    if (ctSel.value !== r.ctype) ctSel.selectedIndex = 0;
+
+    // quick chips
+    document.querySelectorAll('#quickChips .chip').forEach(c => {
+      c.classList.toggle('on', r.parts.includes(c.textContent.trim()));
+    });
+
+    // custom chips (parts not in quick list)
+    const knownChips = [...document.querySelectorAll('#quickChips .chip')].map(c => c.textContent.trim());
+    const area = document.getElementById('customChipsArea');
+    area.innerHTML = '';
+    customParts = [];
+    r.parts.filter(p => !knownChips.includes(p)).forEach(p => {
+      customParts.push(p);
+      const sp = document.createElement('span');
+      sp.className = 'chip on';
+      sp.textContent = p;
+      sp.dataset.custom = p;
+      sp.onclick = function () { this.remove(); customParts = customParts.filter(x => x !== p); };
+      area.appendChild(sp);
+    });
+
+    document.getElementById('saveBtn').textContent = 'حفظ التعديل';
+    document.getElementById('cancelEditBtn').style.display = 'block';
+  } catch (e) {
+    console.error('Edit fill error:', e);
+  }
+}
+
+function askDeleteRecord(id) {
+  pendingDeleteType = 'record';
+  pendingDeleteId   = parseInt(id);
+  document.getElementById('deleteMsg').textContent = 'هل تريد حذف هذا السجل؟ لا يمكن التراجع.';
+  openModal('deleteModal');
+}
+
+// ═══════════════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════════════
+function renderAnalytics() {
+  const allRecs=state.records.filter(r=>r.vehicleId===state.selectedVehicle);
+  if (!allRecs.length) {
+    document.getElementById('statsGrid').innerHTML='';
+    document.getElementById('yearChartCard').style.display='none';
+    document.getElementById('catChartCard').style.display='none';
+    document.getElementById('topSection').innerHTML='';
+    return;
+  }
+
+  const total=allRecs.reduce((s,r)=>s+(r.cost||0),0);
+  const avg=Math.round(total/allRecs.length);
+  const sorted=allRecs.map(r=>r.date).sort();
+  const lastDate=new Date(sorted[sorted.length-1]).toLocaleDateString('ar-SA',{day:'numeric',month:'short',year:'numeric'});
+  const daysSinceLast=Math.floor((Date.now()-new Date(sorted[sorted.length-1]))/(1000*86400));
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card"><div class="sv">${total.toLocaleString('ar')}</div><div class="sl">إجمالي التكلفة (ريال)</div></div>
+    <div class="stat-card"><div class="sv">${allRecs.length}</div><div class="sl">عدد السجلات</div></div>
+    <div class="stat-card"><div class="sv">${avg.toLocaleString('ar')}</div><div class="sl">متوسط التكلفة / صيانة</div></div>
+    <div class="stat-card"><div class="sv">${daysSinceLast}</div><div class="sl">يوماً منذ آخر صيانة</div></div>`;
+
+  // Year chart
+  const byYear={};
+  allRecs.forEach(r=>{const y=r.date.slice(0,4);byYear[y]=(byYear[y]||0)+(r.cost||0);});
+  const maxY=Math.max(...Object.values(byYear),1);
+  document.getElementById('yearChart').innerHTML=Object.entries(byYear).sort().map(([y,v])=>
+    `<div class="bar-row">
+      <div class="bar-lbl">${y}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxY*100).toFixed(1)}%"></div></div>
+      <div class="bar-val">${v.toLocaleString('ar')} ﷼</div>
+    </div>`).join('');
+  document.getElementById('yearChartCard').style.display='block';
+
+  // Cat chart
+  const byCat={};
+  allRecs.forEach(r=>{byCat[r.cat]=(byCat[r.cat]||0)+(r.cost||0);});
+  const maxC=Math.max(...Object.values(byCat),1);
+  document.getElementById('catChart').innerHTML=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>
+    `<div class="bar-row">
+      <div class="bar-lbl">${c}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxC*100).toFixed(1)}%"></div></div>
+      <div class="bar-val">${v.toLocaleString('ar')} ﷼</div>
+    </div>`).join('');
+  document.getElementById('catChartCard').style.display='block';
+
+  // Top 3
+  const medals=['🥇','🥈','🥉'];
+  const top3=[...allRecs].sort((a,b)=>(b.cost||0)-(a.cost||0)).slice(0,3);
+  document.getElementById('topSection').innerHTML=`<div class="sec-label">أعلى 3 تكلفةً</div>`+
+    top3.map((r,i)=>`<div class="top-item">
+      <div class="top-medal">${medals[i]}</div>
+      <div class="top-info"><div class="top-name">${r.title}</div><div class="top-date">${r.date}</div></div>
+      <div class="top-cost">${(r.cost||0).toLocaleString('ar')} ﷼</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// DELETE
+// ═══════════════════════════════════════════════
+function confirmDelete() {
+  const delId = parseInt(pendingDeleteId);
+  if (pendingDeleteType === 'record') {
+    state.records = state.records.filter(r => r.id !== delId);
+    showToast('تم الحذف');
+  } else if (pendingDeleteType === 'vehicle') {
+    state.records   = state.records.filter(r => r.vehicleId !== delId);
+    state.vehicles  = state.vehicles.filter(v => v.id !== delId);
+    if (state.selectedVehicle === delId) {
+      state.selectedVehicle = state.vehicles.length ? state.vehicles[0].id : null;
+    }
+    showToast('تم حذف المركبة');
+  }
+  pendingDeleteType = null;
+  pendingDeleteId   = null;
+  persist();
+  closeModal('deleteModal');
+  if (currentTab === 0) renderVehicles();
+  if (currentTab === 2) renderRecordsTab();
+  updateHeaderBadge();
+}
+
+// ═══════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function handleOverlayClick(e,id) { if(e.target.classList.contains('overlay')) closeModal(id); }
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ═══════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════
+hydrate();
+renderVehicles();
+renderAddTab();
+updateHeaderBadge();
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة سعد الخاصة</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b2a5c">
+<script src="hubsync.js?v=1"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="لوحة سعد">
+<link rel="apple-touch-icon" href="/LAB-ADMIN-DB/apple-touch-icon.png">
+<style>
+:root{--p:#3b2a5c;--p2:#5b3f8c;--bg:#f3f0f8;--card:#fff;--mut:#6b6480}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:#2a2238}
+header{background:linear-gradient(135deg,#3b2a5c,#6a4a9e);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:21px}
+header .sub{opacity:.85;font-size:12.5px;margin-top:4px}
+.bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.chip{background:rgba(255,255,255,.16);border-radius:20px;padding:6px 12px;font-size:12.5px}
+.btn{border:0;border-radius:10px;padding:8px 14px;font:700 13px Tahoma;cursor:pointer;background:#fff;color:var(--p)}
+main{padding:14px;max-width:900px;margin:0 auto}
+h2{font-size:14px;color:var(--mut);margin:16px 4px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.app{background:var(--card);border-radius:16px;padding:14px 12px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(59,42,92,.08);display:flex;flex-direction:column;gap:6px;position:relative}
+.app:active{transform:scale(.98)}
+.app .ic{font-size:30px}
+.app b{font-size:14px}
+.app span{font-size:11.5px;color:var(--mut);line-height:1.5}
+.app .lock{position:absolute;top:10px;left:10px;font-size:13px}
+.note{font-size:12px;color:var(--mut);background:#fff;border-radius:12px;padding:10px 12px;margin-top:16px;line-height:1.8}
+a.work{display:block;text-align:center;margin:18px 0 30px;color:var(--p2);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏡 لوحة سعد الخاصة</h1>
+  <div class="sub">تطبيقاتي الشخصية — منفصلة عن لوحة المختبر</div>
+  <div class="bar"><span class="chip" id="st">…</span></div>
+  </header>
+<main>
+  <h2>🏠 البيت والمال</h2>
+  <div class="grid" id="g1"></div>
+  <h2>🍽️ الصحة والحياة</h2>
+  <div class="grid" id="g2"></div>
+  <h2>🧰 أدوات</h2>
+  <div class="grid" id="g3"></div>
+  <div id="linkBox"></div>
+  <a class="work" href="/LAB-ADMIN-DB/">🔬 لوحة المختبر الشاملة ←</a>
+</main>
+<script>
+const APPS = [
+  {g:1, p:'villa.html',   ic:'🏗️', t:'فيلا الحميد',       d:'إدارة مشروع البناء والتكاليف'},
+  {g:1, p:'finance.html', ic:'💰', t:'مصروفاتي والتزاماتي', d:'الأقساط والمصروفات الشهرية'},
+  {g:1, p:'invest.html',  ic:'📈', t:'حاسبة الاستثمار',    d:'التمويل والاستثمار والسداد المبكر'},
+  {g:1, p:'trades.html',  ic:'📒', t:'سجل التداول',        d:'الصفقات وإدارة المخاطر'},
+  {g:1, p:'car.html',     ic:'🚗', t:'صيانة السيارة',      d:'الزيت والكفرات والصيانة'},
+  {g:2, p:'cook.html',    ic:'🍲', t:'مائدة الحميد',       d:'وجبات العائلة والتسوق'},
+  {g:2, p:'spn.html',     ic:'🌾', t:'SPN',               d:'Saad Pro Nutrition'},
+  {g:2, p:'skincare.html',ic:'🧴', t:'روتين البشرة',       d:'الروتين اليومي'},
+  {g:2, p:'spl.html',     ic:'🌸', t:'SPL',               d:'Saad Pro Life'},
+  {g:2, p:'today.html',   ic:'🌿', t:'مزاري',             d:'التقويم الزراعي والطقس'},
+  {g:3, p:'spe.html',     ic:'🏷️', t:'SPE',               d:'حاسبة الأسعار العادلة'},
+  {g:3, p:'sps.html',     ic:'🎵', t:'SPS',               d:'Saad Pro Song'},
+];
+for (const g of [1,2,3]) document.getElementById('g'+g).innerHTML = APPS.filter(a=>a.g===g).map(a=>
+  `<a class="app" href="${a.p}?v=${Date.now()}">${a.lock?'<span class="lock">🔒</span>':''}<span class="ic">${a.ic}</span><b>${a.t}</b><span>${a.d}</span></a>`).join('');
+
+
+const ST=document.getElementById('st'), LB=document.getElementById('linkBox');
+function linkForm(msg){
+  LB.innerHTML=`<div class="note" style="border:2px solid #5b3f8c">
+  <b>🔗 ربط هذا الجهاز بالمخزن (مرة واحدة فقط)</b><br>${msg||'بعد الربط تظهر بياناتك القديمة ويُحفظ كل تعديل تلقائياً في المستودع الخاص lab-data، وتتزامن بين أجهزتك. بدون رقم سري.'}
+  <input id="ow" value="saad1406vip-eng" dir="ltr" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px solid #ccc;border-radius:9px;font-size:14px">
+  <input id="tk" type="password" placeholder="الصق مفتاح GitHub هنا" dir="ltr" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #ccc;border-radius:9px;font-size:14px">
+  <button class="btn" style="width:100%;margin-top:8px;background:#5b3f8c;color:#fff;padding:11px" onclick="doLink()">ربط الجهاز</button>
+  <div id="lm" style="color:#b3261e;margin-top:6px"></div></div>`;
+}
+function doLink(){const m=document.getElementById('lm');m.style.color='#555';m.textContent='⏳ جاري التحقق…';
+  HubSync.link(document.getElementById('ow').value,document.getElementById('tk').value).then(()=>{LB.innerHTML='';refresh();})
+  .catch(e=>{m.style.color='#b3261e';m.textContent=e.message||'تعذّر الاتصال';});}
+function refresh(){
+  if(!HubSync.linked()){ST.textContent='⚪ الجهاز غير مربوط';linkForm();return;}
+  ST.textContent='⏳ فحص الاتصال…';
+  HubSync.check().then(s=>{
+    if(s==='ok'){ST.textContent='🟢 مربوط بالمخزن — الحفظ تلقائي';LB.innerHTML='';}
+    else if(s==='expired'){ST.textContent='⚠️ المفتاح منتهي';HubSync.unlink();linkForm('مفتاح GitHub انتهى أو حُذف. الصق مفتاحاً جديداً.');}
+    else ST.textContent='📴 لا يوجد اتصال — التعديلات تُحفظ لاحقاً';
+  });
+}
+refresh();
+</script>
+</body>
+</html>
